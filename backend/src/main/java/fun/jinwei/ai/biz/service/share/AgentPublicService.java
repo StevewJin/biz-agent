@@ -23,8 +23,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class AgentPublicService {
 
-    private static final int ANONYMOUS_MAX_MESSAGES = 3;
-    private static final int ANONYMOUS_MAX_CONVERSATIONS = 1;
+    private static final int ANONYMOUS_MAX_MESSAGES = ShareLimits.ANONYMOUS_MAX_MESSAGES;
+    private static final int ANONYMOUS_MAX_CONVERSATIONS = ShareLimits.ANONYMOUS_MAX_CONVERSATIONS;
 
     private final AgentService agentService;
     private final AgentLoop agentLoop;

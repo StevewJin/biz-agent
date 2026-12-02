@@ -33,7 +33,22 @@ public class CorsConfig {
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);
 
+        /*
+         * 嵌入引导配置需要对宿主站点开放：embed.js 由第三方页面加载，
+         * 只有拿到悬浮按钮的外观配置才能渲染入口。
+         * 该路径只返回展示字段、不携带凭证，会话本身仍在同源 iframe 内完成，
+         * 因此这里放开来源但禁止携带 Cookie。
+         */
+        CorsConfiguration embedConfig = new CorsConfiguration();
+        embedConfig.setAllowedOriginPatterns(List.of("*"));
+        embedConfig.setAllowedMethods(List.of("GET", "OPTIONS"));
+        embedConfig.setAllowedHeaders(List.of("Content-Type"));
+        embedConfig.setAllowCredentials(false);
+        embedConfig.setMaxAge(1800L);
+
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        // 更具体的规则需先注册：匹配按注册顺序进行
+        source.registerCorsConfiguration("/api/agent/public/*/embed-config", embedConfig);
         source.registerCorsConfiguration("/**", config);
         return new CorsFilter(source);
     }

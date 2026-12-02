@@ -40,6 +40,11 @@ License: [MIT](LICENSE)
 - API management: register business APIs with parameter templates, encrypted auth config, connectivity test
 - Every SQL / HTTP call is audited in `ba_tool_invocations` (tool, user, conversation, duration, status)
 
+**Chat Widget Embedding**
+- Embed any agent into another system or website with a single `<script>` tag; a floating launcher opens a chat panel in place
+- Per-agent appearance (icon, title, welcome message, theme color, corner) and an origin allow-list enforced by API `Origin` checks plus CSP `frame-ancestors`
+- Host systems can pass an AES-encrypted username (`data-user`) to recognize the real user and bypass the anonymous quota; `window.BizAgentEmbed` exposes open/close/toggle/destroy
+
 **Security Baseline**
 - JWT authentication plus role/ownership checks (`AccessGuard`, `TeamAccess`)
 - Credentials encrypted with AES at rest; master key persisted locally or pinned via env var
@@ -265,6 +270,7 @@ Implementation notes:
 | [docs/extension-authoring.md](docs/extension-authoring.md) | Extension packs: manifest, four declarative kinds, jar plugins, frontend renderers |
 | [docs/skill-authoring-guide.md](docs/skill-authoring-guide.md) | Skill packs: placeholders, trigger modes, schema injection |
 | [docs/database-setup.md](docs/database-setup.md) | Schema, environment variables, containers, capacity planning |
+| [docs/embed-guide.md](docs/embed-guide.md) | Web embedding: snippet, appearance, user identity, origin allow-list, troubleshooting |
 | [extensions-samples/chart-pro](extensions-samples/chart-pro) | Ready-to-import sample extension pack |
 
 ---

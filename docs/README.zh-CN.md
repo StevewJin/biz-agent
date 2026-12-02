@@ -8,6 +8,7 @@
 | [extension-authoring.zh-CN.md](extension-authoring.zh-CN.md) | 扩展包开发者 | `manifest.json` 规范、`sql`/`http`/`render`/`export` 四类声明式工具、jar 代码插件、前端渲染器 |
 | [skill-authoring-guide.zh-CN.md](skill-authoring-guide.zh-CN.md) | 业务配置人员 | 技能包编写：提示词占位符、资源引用、触发方式、表结构注入模式 |
 | [database-setup.zh-CN.md](database-setup.zh-CN.md) | 运维 / 部署 | 建表脚本、环境变量、容器化与容量规划 |
+| [embed-guide.zh-CN.md](embed-guide.zh-CN.md) | 集成开发者 | 把智能体以悬浮图标嵌入业务系统：嵌入代码、外观、访客身份、域名白名单、排错 |
 
 ## 相关示例
 
@@ -18,5 +19,6 @@
 
 1. 先看根 [README](../README.zh-CN.md) 了解「Agent Loop + 技能包 + 扩展包」三段式设计
 2. 需要接入自己的业务系统 → [database-setup.zh-CN.md](database-setup.zh-CN.md)
-3. 需要写技能提示词 → [skill-authoring-guide.zh-CN.md](skill-authoring-guide.zh-CN.md)
-4. 需要新增工具或前端图表 → [extension-authoring.zh-CN.md](extension-authoring.zh-CN.md)
+3. 需要把智能体嵌入门户或业务系统 → [embed-guide.zh-CN.md](embed-guide.zh-CN.md)
+4. 需要写技能提示词 → [skill-authoring-guide.zh-CN.md](skill-authoring-guide.zh-CN.md)
+5. 需要新增工具或前端图表 → [extension-authoring.zh-CN.md](extension-authoring.zh-CN.md)

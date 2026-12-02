@@ -4,6 +4,17 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Web embedding**: a single `<script src="/embed.js" data-agent="...">` tag turns an agent into a floating chat widget that opens in a Shadow DOM launcher plus an iframe panel
+- Per-agent embed settings: enable switch, icon, title, welcome message, theme color, corner, branding, and an origin allow-list
+- Origin allow-list enforced twice: `Origin` validation on the public embed-config API and `Content-Security-Policy: frame-ancestors` on the `/embed/{token}` page; non-embed pages keep `X-Frame-Options: SAMEORIGIN`
+- Host systems can pass an AES-encrypted username via `data-user` to recognize the real user and bypass the anonymous quota
+- `window.BizAgentEmbed` programmatic API (`open` / `close` / `toggle` / `destroy`), a `?preview=1` preview mode, and automatic resume of the latest conversation
+- New table `ba_agent_embeds`, authenticated `GET/PUT /api/agents/{id}/embed`, and public `GET /api/agent/public/{token}/embed-config`
+
 ## [1.0.0] - 2026-11-19
 
 First open-source release.

@@ -1,14 +1,18 @@
 package fun.jinwei.ai.biz.controller;
 
 import fun.jinwei.ai.biz.dto.response.ApiResponse;
+import fun.jinwei.ai.biz.dto.response.PublicEmbedConfigResponse;
 import fun.jinwei.ai.biz.entity.Agent;
 import fun.jinwei.ai.biz.entity.Conversation;
+import fun.jinwei.ai.biz.service.embed.AgentEmbedService;
 import fun.jinwei.ai.biz.service.llm.StreamingChunk;
 import fun.jinwei.ai.biz.service.share.AgentPublicService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import reactor.core.Disposable;
@@ -24,6 +28,7 @@ import java.util.*;
 public class AgentPublicController {
 
     private final AgentPublicService agentPublicService;
+    private final AgentEmbedService agentEmbedService;
 
     /** 获取智能体公开信息 + 解析用户名 */
     @GetMapping("/{shareToken}")
@@ -37,6 +42,23 @@ public class AgentPublicController {
         info.put("description", agent.getDescription() != null ? agent.getDescription() : "");
         info.put("decryptedUsername", username);
         return ApiResponse.success(info);
+    }
+
+    /**
+     * 网页嵌入引导配置（允许跨域读取）。
+     *
+     * <p>只返回展示所需字段，不包含提示词等内部信息。来源白名单在此校验，
+     * 浏览器侧再由 {@code Content-Security-Policy: frame-ancestors} 强制。</p>
+     */
+    @GetMapping("/{shareToken}/embed-config")
+    public ResponseEntity<ApiResponse<PublicEmbedConfigResponse>> getEmbedConfig(
+            @PathVariable String shareToken,
+            HttpServletRequest request) {
+        PublicEmbedConfigResponse config =
+                agentEmbedService.publicConfig(shareToken, request.getHeader("Origin"));
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(ApiResponse.success(config));
     }
 
     /** 获取公开对话列表 */

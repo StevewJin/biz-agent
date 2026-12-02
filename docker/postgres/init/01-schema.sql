@@ -680,3 +680,35 @@ CREATE INDEX IF NOT EXISTS idx_ba_extensions_owner ON bi.ba_extensions (owner_id
 CREATE INDEX IF NOT EXISTS idx_ba_extensions_publish ON bi.ba_extensions (publish_status);
 CREATE INDEX IF NOT EXISTS idx_ba_datasource_tables_ds ON bi.ba_datasource_tables (datasource_id);
 CREATE INDEX IF NOT EXISTS idx_ba_datasource_columns_ds ON bi.ba_datasource_columns (datasource_id);
+
+-- ============================================================
+-- 21. 智能体网页嵌入配置表
+-- ============================================================
+CREATE TABLE IF NOT EXISTS bi.ba_agent_embeds (
+    id              BIGSERIAL      PRIMARY KEY,
+    agent_id        BIGINT         NOT NULL UNIQUE,
+    enabled         BOOLEAN        NOT NULL DEFAULT FALSE,
+    embed_title     VARCHAR(200),
+    welcome_message VARCHAR(2000),
+    icon            VARCHAR(500),
+    theme_color     VARCHAR(20)    NOT NULL DEFAULT '#6366F1',
+    position        VARCHAR(20)    NOT NULL DEFAULT 'right',
+    allowed_origins VARCHAR(2000),
+    show_branding   BOOLEAN        NOT NULL DEFAULT TRUE,
+    created_at      TIMESTAMP      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP      NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+COMMENT ON TABLE  bi.ba_agent_embeds IS '智能体网页嵌入配置表';
+COMMENT ON COLUMN bi.ba_agent_embeds.id              IS '主键标识';
+COMMENT ON COLUMN bi.ba_agent_embeds.agent_id        IS '智能体标识（唯一）';
+COMMENT ON COLUMN bi.ba_agent_embeds.enabled         IS '是否开启网页嵌入';
+COMMENT ON COLUMN bi.ba_agent_embeds.embed_title     IS '悬浮窗标题';
+COMMENT ON COLUMN bi.ba_agent_embeds.welcome_message IS '欢迎语';
+COMMENT ON COLUMN bi.ba_agent_embeds.icon            IS '悬浮图标（emoji 或图片地址）';
+COMMENT ON COLUMN bi.ba_agent_embeds.theme_color     IS '主题色 #RRGGBB';
+COMMENT ON COLUMN bi.ba_agent_embeds.position        IS '悬浮位置：left / right';
+COMMENT ON COLUMN bi.ba_agent_embeds.allowed_origins IS '允许嵌入的域名白名单，逗号分隔';
+COMMENT ON COLUMN bi.ba_agent_embeds.show_branding   IS '是否展示平台标识';
+COMMENT ON COLUMN bi.ba_agent_embeds.created_at      IS '创建时间';
+COMMENT ON COLUMN bi.ba_agent_embeds.updated_at      IS '更新时间';

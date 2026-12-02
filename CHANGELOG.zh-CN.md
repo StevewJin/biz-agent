@@ -4,6 +4,17 @@
 
 本项目的所有重要变更都会记录在此文件。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### 新增
+
+- **网页嵌入**：一段 `<script src="/embed.js" data-agent="...">` 标签即可把智能体变成悬浮聊天入口，图标与面板分别由 Shadow DOM 和 iframe 承载
+- 每个智能体可配置嵌入开关、图标、标题、欢迎语、主题色、悬浮位置、品牌标识与域名白名单
+- 域名白名单双重限制：公开嵌入配置接口校验 `Origin`，`/embed/{token}` 页面返回 `Content-Security-Policy: frame-ancestors`；非嵌入页面维持 `X-Frame-Options: SAMEORIGIN`
+- 宿主系统可通过 AES 加密的 `data-user` 传入真实用户身份，跳过匿名额度
+- `window.BizAgentEmbed` 编程接口（`open` / `close` / `toggle` / `destroy`）、`?preview=1` 预览模式，以及自动接续最近一个对话
+- 新增表 `ba_agent_embeds`、鉴权接口 `GET/PUT /api/agents/{id}/embed`、公开接口 `GET /api/agent/public/{token}/embed-config`
+
 ## [1.0.0] - 2026-11-19
 
 首个开源版本。

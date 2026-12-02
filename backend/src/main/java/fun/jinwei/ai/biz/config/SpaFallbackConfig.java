@@ -31,6 +31,11 @@ public class SpaFallbackConfig implements WebMvcConfigurer {
         registry.addResourceHandler("/index.html", "/favicon.*", "/icons.*")
                 .addResourceLocations("classpath:/static/")
                 .setCacheControl(org.springframework.http.CacheControl.noStore());
+
+        // 嵌入加载器没有版本号，必须让浏览器每次回源校验，避免升级后仍用旧脚本
+        registry.addResourceHandler("/embed.js")
+                .addResourceLocations("classpath:/static/")
+                .setCacheControl(org.springframework.http.CacheControl.noCache());
     }
 
     /** SPA fallback Filter: 无后缀的非 API 路径转发到 /index.html */

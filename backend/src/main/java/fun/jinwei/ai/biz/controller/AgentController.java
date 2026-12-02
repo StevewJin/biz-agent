@@ -1,5 +1,6 @@
 package fun.jinwei.ai.biz.controller;
 
+import fun.jinwei.ai.biz.dto.response.AgentEmbedResponse;
 import fun.jinwei.ai.biz.dto.response.ApiResponse;
 import fun.jinwei.ai.biz.entity.Agent;
 import fun.jinwei.ai.biz.entity.AgentExtension;
@@ -7,6 +8,7 @@ import fun.jinwei.ai.biz.entity.AgentSkill;
 import fun.jinwei.ai.biz.security.AccessGuard;
 import fun.jinwei.ai.biz.security.TeamAccess;
 import fun.jinwei.ai.biz.service.agent.AgentService;
+import fun.jinwei.ai.biz.service.embed.AgentEmbedService;
 import fun.jinwei.ai.biz.service.encryption.EncryptionService;
 import fun.jinwei.ai.biz.service.extension.AgentExtensionService;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +26,7 @@ public class AgentController {
 
     private final AgentService agentService;
     private final AgentExtensionService agentExtensionService;
+    private final AgentEmbedService agentEmbedService;
     private final EncryptionService encryptionService;
     private final TeamAccess teamAccess;
 
@@ -129,6 +132,22 @@ public class AgentController {
         requireManageable(id, auth);
         String token = agentService.generateShareToken(id);
         return ApiResponse.success(Map.of("shareToken", token));
+    }
+
+    /** 读取网页嵌入配置 */
+    @GetMapping("/{id}/embed")
+    public ApiResponse<AgentEmbedResponse> getEmbedConfig(@PathVariable Long id, Authentication auth) {
+        requireViewable(id, auth);
+        return ApiResponse.success(agentEmbedService.getView(id));
+    }
+
+    /** 保存网页嵌入配置 */
+    @PutMapping("/{id}/embed")
+    public ApiResponse<AgentEmbedResponse> updateEmbedConfig(@PathVariable Long id,
+                                                             @RequestBody Map<String, Object> req,
+                                                             Authentication auth) {
+        requireManageable(id, auth);
+        return ApiResponse.success(agentEmbedService.update(id, req));
     }
 
     @PostMapping("/{id}/generate-aes-key")

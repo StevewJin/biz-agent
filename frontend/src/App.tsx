@@ -25,6 +25,7 @@ const ConversationRecordsPage = lazy(() => import('./pages/admin/ConversationRec
 const ReviewCenterPage = lazy(() => import('./pages/admin/ReviewCenterPage'));
 const ProfilePage = lazy(() => import('./pages/admin/ProfilePage'));
 const AgentPublicPage = lazy(() => import('./pages/AgentPublicPage'));
+const EmbedChatPage = lazy(() => import('./pages/EmbedChatPage'));
 
 function RouteFallback() {
   return (
@@ -75,6 +76,9 @@ function App() {
 
         {/* 智能体公开访问 (无需登录) */}
         <Route path="/agent/:shareToken" element={<AgentPublicPage />} />
+
+        {/* 网页嵌入聊天面板 (iframe 内打开，无需登录) */}
+        <Route path="/embed/:shareToken" element={<EmbedChatPage />} />
 
         {/* 默认重定向 */}
         <Route path="*" element={<Navigate to="/admin" />} />

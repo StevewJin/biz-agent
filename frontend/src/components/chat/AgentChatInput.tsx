@@ -32,14 +32,14 @@ export default function AgentChatInput() {
           placeholder={currentConversation ? '输入消息... (Enter 发送, Shift+Enter 换行)' : '请先选择或创建对话'}
           disabled={!currentConversation || isStreaming}
           rows={1}
-          className="flex-1 resize-none border border-gray-300 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent disabled:bg-gray-50 disabled:text-gray-400 max-h-32"
+          className="flex-1 resize-none border border-gray-300 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[var(--ba-accent,#4F46E5)] focus:border-transparent disabled:bg-gray-50 disabled:text-gray-400 max-h-32"
           style={{ minHeight: '44px' }}
         />
 
         <button
           onClick={isStreaming ? () => {} : handleSend}
           disabled={!currentConversation || !input.trim()}
-          className="p-3 bg-purple-600 text-white rounded-xl hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer shrink-0"
+          className="p-3 bg-[var(--ba-accent,#4F46E5)] text-white rounded-xl hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer shrink-0"
           title={isStreaming ? '回复中...' : '发送'}
         >
           {isStreaming ? (

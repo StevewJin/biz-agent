@@ -40,6 +40,11 @@
 - 接口管理：登记业务系统 API，支持参数模板、鉴权配置加密存储、连通性测试
 - 所有 SQL / HTTP 调用落审计表 `ba_tool_invocations`（工具、用户、会话、耗时、状态）
 
+**网页嵌入**
+- 一段 `<script>` 标签即可把智能体嵌入其他系统或网页，悬浮图标点击后在浮层内直接对话
+- 每个智能体可配置图标、标题、欢迎语、主题色、悬浮位置，并支持域名白名单（接口校验 + CSP `frame-ancestors` 双重限制）
+- 宿主系统可通过 AES 加密的 `data-user` 传入真实用户身份并跳过匿名额度；`window.BizAgentEmbed` 提供 open/close/toggle/destroy
+
 **安全基线**
 - JWT 认证 + 角色/归属校验（`AccessGuard`）
 - 凭证以 AES 加密落库，主密钥可持久化或由环境变量固定
@@ -265,6 +270,7 @@ UPDATE bi.ba_users SET role_type = 'admin' WHERE username = 'your-name';
 | [docs/extension-authoring.zh-CN.md](docs/extension-authoring.zh-CN.md) | 扩展包开发指南（manifest、四类声明式工具、jar 插件、前端渲染器） |
 | [docs/skill-authoring-guide.zh-CN.md](docs/skill-authoring-guide.zh-CN.md) | 技能包编写指南（占位符、触发方式、表结构注入模式） |
 | [docs/database-setup.zh-CN.md](docs/database-setup.zh-CN.md) | 建表、环境变量、容器化与容量规划 |
+| [docs/embed-guide.zh-CN.md](docs/embed-guide.zh-CN.md) | 网页嵌入：嵌入代码、外观配置、访客身份、域名白名单、排错 |
 | [extensions-samples/chart-pro](extensions-samples/chart-pro) | 可直接导入的扩展示例包 |
 
 ---

@@ -59,6 +59,7 @@ interface PublicAgentState {
   error: string | null;
 
   init: (shareToken: string, sessionId: string, encryptedUser?: string) => void;
+  reset: () => void;
   loadConversations: () => Promise<void>;
   selectConversation: (id: number) => Promise<void>;
   createConversation: () => Promise<ConversationItem | null>;
@@ -85,7 +86,42 @@ export const usePublicAgentStore = create<PublicAgentState>((set, get) => ({
   error: null,
 
   init: (shareToken, sessionId, encryptedUser) => {
+    // 切换智能体时清空上一个智能体的对话，避免公开页 / 嵌入页互相串数据
+    if (get().shareToken !== shareToken) {
+      clearStreamTimeout();
+      set({
+        conversations: [],
+        conversationsLoading: false,
+        currentConversation: null,
+        messages: [],
+        messagesLoading: false,
+        isStreaming: false,
+        streamingContent: '',
+        streamingThinking: '',
+        streamingToolCalls: [],
+        error: null,
+      });
+    }
     set({ shareToken, sessionId, encryptedUser });
+  },
+
+  reset: () => {
+    clearStreamTimeout();
+    set({
+      shareToken: null,
+      sessionId: null,
+      encryptedUser: undefined,
+      conversations: [],
+      conversationsLoading: false,
+      currentConversation: null,
+      messages: [],
+      messagesLoading: false,
+      isStreaming: false,
+      streamingContent: '',
+      streamingThinking: '',
+      streamingToolCalls: [],
+      error: null,
+    });
   },
 
   loadConversations: async () => {

@@ -173,6 +173,46 @@ export async function sendPublicMessage(shareToken: string, conversationId: numb
 }
 export async function checkPublicLimit(shareToken: string, conversationId: number, encryptedUser?: string): Promise<ApiResponse<{ limited: boolean }>> { return publicRequest(`/agent/public/${shareToken}/check-limit?conversationId=${conversationId}${encryptedUser ? `&user=${encodeURIComponent(encryptedUser)}` : ''}`); }
 
+// ========== 智能体网页嵌入 ==========
+export interface AgentEmbedConfig {
+  enabled: boolean;
+  title: string;
+  welcomeMessage: string;
+  icon: string;
+  themeColor: string;
+  position: 'left' | 'right';
+  allowedOrigins: string;
+  showBranding: boolean;
+  configured: boolean;
+  shareToken: string;
+}
+
+export interface AgentEmbedPublicConfig {
+  enabled: boolean;
+  message: string | null;
+  agentName: string;
+  logo: string;
+  description: string;
+  title: string;
+  welcomeMessage: string;
+  icon: string;
+  themeColor: string;
+  position: 'left' | 'right';
+  showBranding: boolean;
+  maxAnonymousMessages: number;
+  maxAnonymousConversations: number;
+}
+
+export async function getAgentEmbedConfig(agentId: number): Promise<ApiResponse<AgentEmbedConfig>> {
+  return request(`/agents/${agentId}/embed`);
+}
+export async function updateAgentEmbedConfig(agentId: number, data: Partial<AgentEmbedConfig>): Promise<ApiResponse<AgentEmbedConfig>> {
+  return request(`/agents/${agentId}/embed`, { method: 'PUT', body: JSON.stringify(data) });
+}
+export async function getPublicEmbedConfig(shareToken: string): Promise<ApiResponse<AgentEmbedPublicConfig>> {
+  return publicRequest(`/agent/public/${shareToken}/embed-config`);
+}
+
 // ========== 业务系统数据库（数据源） ==========
 export async function getDatasources(): Promise<ApiResponse<DatasourceItem[]>> { return request('/datasources'); }
 export async function getDatasource(id: number): Promise<ApiResponse<DatasourceItem>> { return request(`/datasources/${id}`); }

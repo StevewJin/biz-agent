@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { usePublicAgentStore } from '../../stores/publicAgentStore';
 import MessageBubble from './MessageBubble';
 import ToolCallCard from './ToolCallCard';
 
-export default function AgentMessageList() {
+export default function AgentMessageList({ emptyState }: { emptyState?: ReactNode }) {
   const messages = usePublicAgentStore((s) => s.messages);
   const isStreaming = usePublicAgentStore((s) => s.isStreaming);
   const streamingContent = usePublicAgentStore((s) => s.streamingContent);
@@ -31,9 +31,11 @@ export default function AgentMessageList() {
   return (
     <div className="flex-1 overflow-y-auto px-4 py-6">
       {messages.length === 0 && !hasStreamingContent && (
-        <div className="text-center text-gray-400 text-sm mt-8">
-          发送消息开始对话
-        </div>
+        emptyState ?? (
+          <div className="text-center text-gray-400 text-sm mt-8">
+            发送消息开始对话
+          </div>
+        )
       )}
 
       {messages.map((msg) => (
