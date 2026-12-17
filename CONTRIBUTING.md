@@ -14,9 +14,8 @@ Thanks for your interest in BizAgent. This guide covers local setup, code conven
 | Maven | provided by `mvnw`, no separate install |
 
 ```bash
-# Create database and schema
+# Create an empty database (the setup wizard creates the schema)
 createdb bizagent
-psql -d bizagent -f backend/schema.sql
 
 # Backend (http://localhost:8080)
 export BIZAGENT_DB_URL=jdbc:postgresql://localhost:5432/bizagent
@@ -70,7 +69,7 @@ cd frontend && npm run lint
 - Do not add new "capabilities" to `backend`: package them as an extension pack (see [extension authoring guide](docs/extension-authoring.md))
 - Data access: entities via JPA; business datasource queries must go through `ReadOnlySqlExecutor` (read-only, row and time limited)
 - Any new outbound HTTP / SQL must pass `OutboundPolicy`
-- Schema changes must be applied to both `backend/schema.sql` and `docker/postgres/init/01-schema.sql` (they must stay identical)
+- Schema changes: add a new `V<n>__<desc>.sql` migration under `backend/src/main/resources/db/postgresql/` (the setup / upgrade wizard applies pending scripts), and update the manual DDL copies `backend/schema.sql` and `docker/postgres/init/01-schema.sql` (those two must stay identical)
 
 **Frontend**
 - Use the design system in `src/components/admin/ui.tsx`; do not hand-roll styles per page

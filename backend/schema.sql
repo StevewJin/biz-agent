@@ -712,3 +712,27 @@ COMMENT ON COLUMN bi.ba_agent_embeds.allowed_origins IS '允许嵌入的域名�
 COMMENT ON COLUMN bi.ba_agent_embeds.show_branding   IS '是否展示平台标识';
 COMMENT ON COLUMN bi.ba_agent_embeds.created_at      IS '创建时间';
 COMMENT ON COLUMN bi.ba_agent_embeds.updated_at      IS '更新时间';
+
+-- ============================================================
+-- 22. 系统元数据表（安装 / 升级向导使用）
+--     schema_version 由安装向导或升级脚本维护，禁止手工降低
+-- ============================================================
+CREATE TABLE IF NOT EXISTS bi.ba_system_meta (
+    meta_key    VARCHAR(100)  PRIMARY KEY,
+    meta_value  VARCHAR(2000) NOT NULL,
+    updated_at  TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+COMMENT ON TABLE  bi.ba_system_meta IS '系统元数据表（安装版本、升级标记等）';
+COMMENT ON COLUMN bi.ba_system_meta.meta_key   IS '元数据键';
+COMMENT ON COLUMN bi.ba_system_meta.meta_value IS '元数据值';
+COMMENT ON COLUMN bi.ba_system_meta.updated_at IS '更新时间';
+
+-- 手工执行本脚本完成建表 / 升级时，同步记录当前 schema 版本（只前进不后退）
+INSERT INTO bi.ba_system_meta (meta_key, meta_value)
+VALUES ('schema_version', '2')
+ON CONFLICT (meta_key) DO UPDATE
+    SET meta_value = EXCLUDED.meta_value,
+        updated_at = CURRENT_TIMESTAMP
+    WHERE ba_system_meta.meta_value ~ '^[0-9]+$'
+      AND CAST(ba_system_meta.meta_value AS INTEGER) < CAST(EXCLUDED.meta_value AS INTEGER);

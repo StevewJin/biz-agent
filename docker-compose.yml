@@ -12,8 +12,8 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      # 首次启动自动建表（已去除 panweidb 表空间子句）
-      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+      # 不再自动执行建表脚本：首次访问应用时由可视化安装向导建表并创建管理员。
+      # 如需手工初始化，可自行执行 docker/postgres/init/01-schema.sql。
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U bizagent -d bizagent"]
       interval: 10s

@@ -14,9 +14,8 @@
 | Maven | 随仓库 `mvnw` 提供，无需单独安装 |
 
 ```bash
-# 建库建表
+# 创建空库（表结构由安装向导创建）
 createdb bizagent
-psql -d bizagent -f backend/schema.sql
 
 # 后端（http://localhost:8080）
 export BIZAGENT_DB_URL=jdbc:postgresql://localhost:5432/bizagent
@@ -69,7 +68,7 @@ cd frontend && npm run lint
 - 新增「能力」不要写进 `backend`：按 [扩展包开发指南](docs/extension-authoring.zh-CN.md) 做成扩展包
 - 数据访问：实体走 JPA；业务系统数据源查询必须经过 `ReadOnlySqlExecutor`（只读、限行、限时）
 - 任何新增的对外 HTTP / SQL 出口都要经过 `OutboundPolicy` 校验
-- 变更表结构时同步更新 `backend/schema.sql` 与 `docker/postgres/init/01-schema.sql`（两份必须一致）
+- 变更表结构时：在 `backend/src/main/resources/db/postgresql/` 下新增 `V<n>__<desc>.sql` 迁移脚本（安装 / 升级向导会自动执行待应用脚本），并同步更新手工建表副本 `backend/schema.sql` 与 `docker/postgres/init/01-schema.sql`（这两份必须一致）
 
 **前端**
 - 统一使用 `src/components/admin/ui.tsx` 中的设计系统组件，避免各页面各写一套样式

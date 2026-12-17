@@ -35,7 +35,7 @@ Host page
 6. Reload the host page: a launcher appears in the chosen corner; click it to open the chat panel.
 7. **Preview panel** opens `/embed/{token}?preview=1` so you can check the result without touching the host page.
 
-> Upgrading an existing deployment: re-run `backend/schema.sql` to create the new `ba_agent_embeds` table (every statement is `IF NOT EXISTS`, so it is safe to re-run).
+> Upgrading an existing deployment: the visual upgrade wizard applies the new `ba_agent_embeds` migration; see [database-setup.md](database-setup.md). Running `backend/schema.sql` manually also creates the table.
 
 ## 3. Settings
 

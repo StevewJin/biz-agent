@@ -42,6 +42,9 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // 认证接口放行
                 .requestMatchers("/api/auth/**").permitAll()
+                // 安装 / 升级向导接口：状态查询与首次安装需要匿名访问；
+                // 修改类操作在 SetupController 内按阶段校验管理员权限
+                .requestMatchers("/api/setup/**").permitAll()
                 // 智能体公开访问端点放行
                 .requestMatchers("/api/agent/public/**").permitAll()
                 // 文件导出下载：需登录，归属校验在 ExportController 内完成

@@ -85,6 +85,7 @@ BizAgent executes arbitrary extension packs and connects directly to business da
 5. **Perimeter protection**
    - Behind a reverse proxy with HTTPS, rate limiting, and access logs when exposed publicly
    - Do not expose the PostgreSQL port; only `/actuator` endpoints as needed
+   - Complete the first installation promptly: until the setup wizard finishes, `/api/setup/*` lets a visitor configure the main database and create the first administrator. Restrict network access during that window; database upgrades require an existing administrator login
 
 ## Known Design Boundaries
 

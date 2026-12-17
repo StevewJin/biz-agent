@@ -8,6 +8,11 @@
 
 ### 新增
 
+- **可视化安装 / 升级向导**：部署后首次访问时，未安装或数据库 schema 需要升级会自动跳转到 `/setup`；向导内测试主库连接、创建首个管理员，并在单个事务中执行迁移脚本
+- 版本化数据库迁移（`db/<dialect>/V<n>__*.sql`）与 `bi.ba_system_meta.schema_version`；运行期数据源可无需重启切换到向导保存的新配置，数据库尚未初始化时应用仍可启动并保持健康
+- 向导配置 `data/setup/database.json`（口令 AES 加密）优先于 `BIZAGENT_DB_*`；安装完成后 `data/setup/installed.json` 阻止匿名重新安装；升级要求管理员登录
+- 未就绪期间管理页面统一跳转 `/setup`，普通业务 API 返回 `503`，公开分享与网页嵌入接口保持可用
+- 预留 `SetupDatabaseDialect` 多数据库扩展点与数据库类型选择（当前支持 PostgreSQL，MySQL / Oracle / SQL Server 作为规划项展示）
 - **网页嵌入**：一段 `<script src="/embed.js" data-agent="...">` 标签即可把智能体变成悬浮聊天入口，图标与面板分别由 Shadow DOM 和 iframe 承载
 - 每个智能体可配置嵌入开关、图标、标题、欢迎语、主题色、悬浮位置、品牌标识与域名白名单
 - 域名白名单双重限制：公开嵌入配置接口校验 `Origin`，`/embed/{token}` 页面返回 `Content-Security-Policy: frame-ancestors`；非嵌入页面维持 `X-Frame-Options: SAMEORIGIN`

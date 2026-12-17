@@ -2,7 +2,9 @@ spring:
   application:
     name: bizagent
 
-  # 数据源配置 - PostgreSQL（通过环境变量覆盖）
+  # 主库连接默认值（通过环境变量覆盖）
+  # 仅作为安装向导的初始配置；向导保存后以 data/setup/database.json 为准。
+  # 实际连接池由 RuntimeDataSource 按上述配置创建，支持安装后无需重启切换。
   datasource:
     url: ${BIZAGENT_DB_URL:jdbc:postgresql://localhost:5432/bizagent}
     username: ${BIZAGENT_DB_USERNAME:bizagent}
@@ -10,11 +12,11 @@ spring:
     driver-class-name: ${BIZAGENT_DB_DRIVER:org.postgresql.Driver}
     hikari:
       maximum-pool-size: 10
-      minimum-idle: 5
+      minimum-idle: 0
       idle-timeout: 300000
-      connection-timeout: 20000
+      connection-timeout: 10000
 
-  # JPA：表结构由 backend/schema.sql 管理，应用不做 DDL
+  # JPA：表结构由安装 / 升级向导按 db/<dialect>/V*.sql 迁移脚本管理，应用启动不做 DDL
   jpa:
     hibernate:
       ddl-auto: none
@@ -41,8 +43,13 @@ server:
 
 # JWT 配置
 app:
+  # 应用版本（安装 / 升级向导展示用；schema 版本由迁移脚本最大版本号决定）
+  version: ${BIZAGENT_APP_VERSION:1.0.0}
   database:
     schema: bi
+  # 安装向导数据目录：database.json（加密连接配置）与 installed.json（安装完成标记）
+  setup:
+    dir: ${BIZAGENT_SETUP_DIR:${app.data.dir}/setup}
   agent:
     max-turns: 25       # Agent 最大推理轮次
     max-tools: 40       # 单次运行最多注入的工具数量
@@ -109,9 +116,15 @@ logging:
     root: INFO
     # 生产环境保持 INFO；排查问题时可临时改为 DEBUG（同时开启 app.llm.log-raw-payload）
     fun.jinwei.ai.biz: ${BIZAGENT_LOG_LEVEL:INFO}
+    # 安装向导状态探测会周期性创建短连接池，关闭 Hikari 每次启停的 INFO 日志
+    com.zaxxer.hikari.HikariDataSource: WARN
 
 # 健康检查：仅暴露 health / info（供容器探针使用）
 management:
+  # 数据库健康检查在安装向导完成前会持续报 DOWN，这里改由平台自身指标反映状态
+  health:
+    db:
+      enabled: false
   endpoints:
     web:
       exposure:

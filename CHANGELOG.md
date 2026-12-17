@@ -8,6 +8,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- **Visual setup / upgrade wizard**: after deployment, first visit redirects to `/setup` when the platform is not installed or its database schema is outdated; the wizard tests the main database, creates the first administrator, and applies migrations in one transaction
+- Versioned database migrations (`db/<dialect>/V<n>__*.sql`) with `bi.ba_system_meta.schema_version`; the runtime DataSource can pick up a newly saved connection without a restart, and the app boots and stays healthy while the database is not yet initialized
+- Wizard configuration `data/setup/database.json` (password AES-encrypted) overrides `BIZAGENT_DB_*`; `data/setup/installed.json` blocks anonymous reinstall once installed; upgrades require an administrator login
+- While installation or upgrade is pending, admin pages redirect to `/setup` and ordinary business APIs return `503`; public share and embed endpoints remain available
+- `SetupDatabaseDialect` extension point and database-type selector prepared for multi-database support (PostgreSQL is supported now; MySQL / Oracle / SQL Server are listed as planned)
 - **Web embedding**: a single `<script src="/embed.js" data-agent="...">` tag turns an agent into a floating chat widget that opens in a Shadow DOM launcher plus an iframe panel
 - Per-agent embed settings: enable switch, icon, title, welcome message, theme color, corner, branding, and an origin allow-list
 - Origin allow-list enforced twice: `Origin` validation on the public embed-config API and `Content-Security-Policy: frame-ancestors` on the `/embed/{token}` page; non-embed pages keep `X-Frame-Options: SAMEORIGIN`

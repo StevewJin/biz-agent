@@ -7,7 +7,7 @@
 | [../README.md](../README.md) | Everyone | Overview, architecture, quick start, environment variables |
 | [extension-authoring.md](extension-authoring.md) | Extension developers | `manifest.json` schema, `sql`/`http`/`render`/`export` declarative tools, jar plugins, frontend renderers |
 | [skill-authoring-guide.md](skill-authoring-guide.md) | Business configurators | Writing skill packs: prompt placeholders, resource references, trigger modes, schema injection |
-| [database-setup.md](database-setup.md) | Ops / deployment | Schema script, environment variables, containers, capacity planning |
+| [database-setup.md](database-setup.md) | Ops / deployment | Setup / upgrade wizard, schema migrations, environment variables, containers, capacity planning |
 | [embed-guide.md](embed-guide.md) | Integrators | Embedding the agent chat widget: snippet, appearance, user identity, origin allow-list, troubleshooting |
 
 ## Related Samples

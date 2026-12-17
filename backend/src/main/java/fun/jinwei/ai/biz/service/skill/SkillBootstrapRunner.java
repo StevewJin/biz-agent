@@ -3,10 +3,13 @@ package fun.jinwei.ai.biz.service.skill;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fun.jinwei.ai.biz.entity.Skill;
 import fun.jinwei.ai.biz.repository.SkillRepository;
+import fun.jinwei.ai.biz.setup.SetupCompletedEvent;
+import fun.jinwei.ai.biz.setup.SetupService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -24,9 +27,15 @@ public class SkillBootstrapRunner implements ApplicationRunner {
 
     private final SkillRepository skillRepository;
     private final ObjectMapper objectMapper;
+    private final SetupService setupService;
 
     @Override
     public void run(ApplicationArguments args) {
+        if (!setupService.isReady()) {
+            log.info("系统尚未完成安装 / 升级，暂不写入内置技能包");
+            return;
+        }
+        try {
         seed(
                 "data_analysis",
                 "数据分析",
@@ -75,6 +84,15 @@ public class SkillBootstrapRunner implements ApplicationRunner {
                         - 数据必须来自工具查询结果，不得编造
                         - 结尾给出可执行的建议
                         """);
+        } catch (Exception e) {
+            log.warn("内置技能包初始化失败（安装 / 升级完成后会重试）: {}", e.getMessage());
+        }
+    }
+
+    /** 安装 / 升级完成后补写内置技能包 */
+    @EventListener(SetupCompletedEvent.class)
+    public void onSetupCompleted() {
+        run(null);
     }
 
     private void seed(String name, String displayName, String description, String category,

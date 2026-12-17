@@ -108,7 +108,7 @@ License: [MIT](LICENSE)
 .
 ├── extension-api/              # extension SPI (ExtensionTool / ExtensionContext / SqlExecutor / HttpExecutor)
 ├── backend/
-│   ├── schema.sql              # complete DDL (PostgreSQL)
+│   ├── schema.sql              # complete DDL (PostgreSQL, manual init copy)
 │   └── src/main/
 │       ├── java/fun/jinwei/ai/biz/
 │       │   ├── agent/          # AgentLoop, AgentRunPlanner
@@ -119,6 +119,7 @@ License: [MIT](LICENSE)
 │       │   └── entity/         # JPA entities
 │       └── resources/
 │           ├── application.yml
+│           ├── db/postgresql/  # versioned migrations used by the setup / upgrade wizard
 │           └── extensions/builtin/   # builtin packs (db / http / chart / export)
 ├── frontend/
 │   └── src/
@@ -127,7 +128,7 @@ License: [MIT](LICENSE)
 │       └── pages/              # chat, skill marketplace, admin console
 ├── extensions-samples/
 │   └── chart-pro/              # sample extension pack (frontend renderer + pack script)
-├── docker/postgres/init/       # schema executed on first container start
+├── docker/postgres/init/       # optional manual schema script (not auto-run by Compose)
 ├── docs/                       # documentation
 ├── Dockerfile / docker-compose.yml
 ├── build.sh                    # one-shot build (frontend bundled into the fat jar)
@@ -151,14 +152,13 @@ cp .env.example .env      # fill in DEEPSEEK_API_KEY, etc.
 docker compose up -d --build
 ```
 
-Open <http://localhost:8080>. The `postgres` container executes `docker/postgres/init/01-schema.sql` on first start.
+Open <http://localhost:8080>. First-time installations and schema upgrades are redirected to the visual `/setup` wizard, which creates the schema and the first administrator. `BIZAGENT_DB_*` values prefill the wizard; after installation, `data/setup/database.json` takes precedence.
 
 ### Option 2: Local development
 
 ```bash
-# 1. Create schema
+# 1. Create an empty database (the wizard creates the schema)
 createdb bizagent
-psql -d bizagent -f backend/schema.sql
 
 # 2. Backend
 export BIZAGENT_DB_URL=jdbc:postgresql://localhost:5432/bizagent
@@ -171,6 +171,8 @@ export DEEPSEEK_API_KEY=sk-xxxx
 cd frontend && npm install && npm run dev    # http://localhost:5173, /api and /ws proxied to 8080
 ```
 
+Open the app and complete `/setup` (database connection → first administrator). You can also initialize manually with `psql -d bizagent -f backend/schema.sql`.
+
 ### Production build (frontend bundled into one jar)
 
 ```bash
@@ -180,7 +182,7 @@ cd frontend && npm install && npm run dev    # http://localhost:5173, /api and /
 
 ### First administrator
 
-There is no built-in account. Register, then promote the account and sign in again:
+The setup wizard creates the first administrator. If you are upgrading a database created before the wizard existed and no administrator exists yet, promote an account with SQL and sign in again:
 
 ```sql
 UPDATE bi.ba_users SET role_type = 'admin' WHERE username = 'your-name';
@@ -197,6 +199,7 @@ Every setting can be overridden by environment variables. The full list lives in
 | Variable | Description | Default |
 |---|---|---|
 | `BIZAGENT_DB_URL` / `_USERNAME` / `_PASSWORD` / `_DRIVER` | Platform database connection | `jdbc:postgresql://localhost:5432/bizagent` |
+| `BIZAGENT_SETUP_DIR` | Wizard files: encrypted DB config and install marker | `${BIZAGENT_DATA_DIR}/setup` |
 | `BIZAGENT_JWT_SECRET` | JWT signing key, Base64, ≥ 64 bytes after decoding | built-in dev default (must change in production) |
 | `BIZAGENT_MASTER_KEY` | AES master key for LLM keys / datasource passwords / API auth | empty → generates `data/master.key` |
 | `BIZAGENT_CORS_ORIGINS` | Allowed frontend origins, comma separated | empty (same origin only) |
@@ -207,6 +210,8 @@ Every setting can be overridden by environment variables. The full list lives in
 | `BIZAGENT_LOG_LEVEL` / `BIZAGENT_LOG_RAW_PAYLOAD` | Log level, whether to dump raw LLM payloads | `INFO` / `false` |
 
 > `BIZAGENT_MASTER_KEY` (and `data/master.key`) must be backed up offline. Losing the master key makes every encrypted credential in the database unrecoverable.
+
+> Wizard-saved `data/setup/database.json` overrides `BIZAGENT_DB_*`; delete that file to fall back to the environment. See [docs/database-setup.md](docs/database-setup.md) for upgrade and multi-database details.
 
 ---
 

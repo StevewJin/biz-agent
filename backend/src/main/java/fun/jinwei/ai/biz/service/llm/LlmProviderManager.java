@@ -5,10 +5,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import fun.jinwei.ai.biz.entity.LlmProvider;
 import fun.jinwei.ai.biz.repository.LlmProviderRepository;
 import fun.jinwei.ai.biz.service.encryption.EncryptionService;
+import fun.jinwei.ai.biz.setup.SetupCompletedEvent;
+import fun.jinwei.ai.biz.setup.SetupService;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
@@ -25,6 +28,7 @@ public class LlmProviderManager {
     private final LlmProviderRepository providerRepository;
     private final EncryptionService encryptionService;
     private final ObjectMapper objectMapper;
+    private final SetupService setupService;
 
     @Value("${app.llm.deepseek.api-key:}")
     private String ymlApiKey;
@@ -41,12 +45,30 @@ public class LlmProviderManager {
 
     @PostConstruct
     public void init() {
-        List<LlmProvider> providers = providerRepository.findByEnabledTrue();
-        if (providers.isEmpty()) {
-            log.info("DB 无 LLM 供应商，使用 yml 默认 DeepSeek 配置作为 fallback");
+        if (!setupService.isReady()) {
+            log.info("系统尚未完成安装 / 升级，暂不加载数据库中的 LLM 供应商");
             return;
         }
-        refreshGateways(providers);
+        reloadSafely();
+    }
+
+    /** 安装 / 升级完成后重新加载供应商 */
+    @EventListener(SetupCompletedEvent.class)
+    public void onSetupCompleted() {
+        reloadSafely();
+    }
+
+    private void reloadSafely() {
+        try {
+            List<LlmProvider> providers = providerRepository.findByEnabledTrue();
+            if (providers.isEmpty()) {
+                log.info("DB 无 LLM 供应商，使用 yml 默认 DeepSeek 配置作为 fallback");
+                return;
+            }
+            refreshGateways(providers);
+        } catch (Exception e) {
+            log.warn("加载 LLM 供应商失败（安装 / 升级完成后会自动重试）: {}", e.getMessage());
+        }
     }
 
     private void refreshGateways(List<LlmProvider> providers) {

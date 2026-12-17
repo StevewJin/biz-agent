@@ -108,7 +108,7 @@
 .
 ├── extension-api/              # 扩展包 SPI（ExtensionTool / ExtensionContext / SqlExecutor / HttpExecutor）
 ├── backend/
-│   ├── schema.sql              # 完整建表脚本（PostgreSQL）
+│   ├── schema.sql              # 完整建表脚本（PostgreSQL，手工初始化副本）
 │   └── src/main/
 │       ├── java/fun/jinwei/ai/biz/
 │       │   ├── agent/          # AgentLoop、AgentRunPlanner
@@ -119,6 +119,7 @@
 │       │   └── entity/         # JPA 实体
 │       └── resources/
 │           ├── application.yml
+│           ├── db/postgresql/  # 安装 / 升级向导使用的版本化迁移脚本
 │           └── extensions/builtin/   # 内置扩展包（db / http / chart / export）
 ├── frontend/
 │   └── src/
@@ -127,7 +128,7 @@
 │       └── pages/              # 对话、技能市场、管理控制台
 ├── extensions-samples/
 │   └── chart-pro/              # 扩展示例包（前端渲染器 + 打包脚本）
-├── docker/postgres/init/       # 容器首次启动自动建表
+├── docker/postgres/init/       # 可选的手工建表脚本（Compose 默认不再自动执行）
 ├── docs/                       # 开发文档
 ├── Dockerfile / docker-compose.yml
 ├── build.sh                    # 一键打包（前端产物并入 fat jar）
@@ -151,14 +152,13 @@ cp .env.example .env      # 填入 DEEPSEEK_API_KEY 等
 docker compose up -d --build
 ```
 
-访问 <http://localhost:8080>。`postgres` 容器首次启动会自动执行 `docker/postgres/init/01-schema.sql` 建表。
+访问 <http://localhost:8080>。首次安装或数据库需要升级时，会自动跳转到可视化 `/setup` 向导，由向导建表并创建首个管理员。`BIZAGENT_DB_*` 会作为向导初始值；安装完成后以 `data/setup/database.json` 为准。
 
 ### 方式二：本地开发
 
 ```bash
-# 1. 建表
+# 1. 创建空数据库（表结构由向导创建）
 createdb bizagent
-psql -d bizagent -f backend/schema.sql
 
 # 2. 后端
 export BIZAGENT_DB_URL=jdbc:postgresql://localhost:5432/bizagent
@@ -171,6 +171,8 @@ export DEEPSEEK_API_KEY=sk-xxxx
 cd frontend && npm install && npm run dev    # http://localhost:5173，/api 与 /ws 已代理到 8080
 ```
 
+打开页面并按 `/setup` 向导完成数据库连接与首个管理员创建；也可以手工执行 `psql -d bizagent -f backend/schema.sql` 建表。
+
 ### 生产打包（前端并入单个 jar）
 
 ```bash
@@ -180,7 +182,7 @@ cd frontend && npm install && npm run dev    # http://localhost:5173，/api 与 
 
 ### 首个管理员
 
-系统不内置账号，注册后提升角色，重新登录生效：
+首个管理员由安装向导创建。若升级的是引入向导之前就已建好的数据库且尚无管理员，可先用 SQL 提升已有账号并重新登录：
 
 ```sql
 UPDATE bi.ba_users SET role_type = 'admin' WHERE username = 'your-name';
@@ -197,6 +199,7 @@ UPDATE bi.ba_users SET role_type = 'admin' WHERE username = 'your-name';
 | 变量 | 说明 | 默认值 |
 |---|---|---|
 | `BIZAGENT_DB_URL` / `_USERNAME` / `_PASSWORD` / `_DRIVER` | 平台主库连接 | `jdbc:postgresql://localhost:5432/bizagent` |
+| `BIZAGENT_SETUP_DIR` | 向导文件目录（加密的主库配置、安装完成标记） | `${BIZAGENT_DATA_DIR}/setup` |
 | `BIZAGENT_JWT_SECRET` | JWT 签名密钥，Base64，解码后 ≥ 64 字节 | 内置开发默认值（生产必改） |
 | `BIZAGENT_MASTER_KEY` | AES 主密钥，加密 LLM Key / 数据源密码 / 接口鉴权 | 留空则生成 `data/master.key` |
 | `BIZAGENT_CORS_ORIGINS` | 允许跨域的前端地址，逗号分隔 | 空（仅同源） |
@@ -207,6 +210,8 @@ UPDATE bi.ba_users SET role_type = 'admin' WHERE username = 'your-name';
 | `BIZAGENT_LOG_LEVEL` / `BIZAGENT_LOG_RAW_PAYLOAD` | 应用日志级别、是否打印完整 LLM 报文 | `INFO` / `false` |
 
 > `BIZAGENT_MASTER_KEY` 与 `data/master.key` 必须离线备份。主密钥丢失后，库内所有加密凭证不可解，只能重新录入。
+
+> 安装向导保存的 `data/setup/database.json` 优先于 `BIZAGENT_DB_*`；删除该文件后会回退到环境变量。升级流程与多数据库扩展方式见 [docs/database-setup.zh-CN.md](docs/database-setup.zh-CN.md)。
 
 ---
 

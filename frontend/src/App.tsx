@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './stores/authStore';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import RequireAdmin from './components/common/RequireAdmin';
+import SetupGuard from './components/common/SetupGuard';
 import { ConfirmHost, Toaster } from './components/common/feedback';
 
 // 路由级代码分割：管理后台与聊天页（含图表库）按需加载
@@ -26,6 +27,7 @@ const ReviewCenterPage = lazy(() => import('./pages/admin/ReviewCenterPage'));
 const ProfilePage = lazy(() => import('./pages/admin/ProfilePage'));
 const AgentPublicPage = lazy(() => import('./pages/AgentPublicPage'));
 const EmbedChatPage = lazy(() => import('./pages/EmbedChatPage'));
+const SetupPage = lazy(() => import('./pages/SetupPage'));
 
 function RouteFallback() {
   return (
@@ -42,8 +44,11 @@ function App() {
     <BrowserRouter>
       <Toaster />
       <ConfirmHost />
+      <SetupGuard>
       <Suspense fallback={<RouteFallback />}>
         <Routes>
+        {/* 安装 / 升级向导（无需登录，首次安装公开；升级时在页面内要求管理员登录） */}
+        <Route path="/setup" element={<SetupPage />} />
         {/* 认证页面：登录后直接进入管理后台 */}
         <Route path="/login" element={isAuthenticated ? <Navigate to="/admin" /> : <LoginPage />} />
         <Route path="/register" element={isAuthenticated ? <Navigate to="/admin" /> : <RegisterPage />} />
@@ -84,6 +89,7 @@ function App() {
         <Route path="*" element={<Navigate to="/admin" />} />
         </Routes>
       </Suspense>
+      </SetupGuard>
     </BrowserRouter>
   );
 }

@@ -3,6 +3,8 @@ import type { Team, TeamMember, LlmProvider, AgentItem, AgentSkillItem,
   DatasourceItem, DatasourceRequest, ApiEndpointItem, ApiEndpointRequest, ExtensionItem,
   RendererCatalogItem, ConversationRecordScopes, ConversationRecordItem,
   ConversationRecordDetail, Capabilities } from '../types/admin';
+import type { SetupStatus, SetupDatabaseRequest, SetupInstallRequest,
+  SetupDatabaseTestResult, SetupUpgradeResult } from '../types/setup';
 
 const BASE_URL = '/api';
 
@@ -44,6 +46,28 @@ async function publicRequest<T>(endpoint: string, options: RequestInit = {}): Pr
   if (!response.ok) { const errorBody = await response.json().catch(() => ({ message: '请求失败' })); throw new Error(errorBody.message || `HTTP ${response.status}`); }
   return response.json();
 }
+
+/**
+ * 安装 / 升级向导请求：不强制登录，但如本地已有令牌则附带，
+ * 供升级阶段校验管理员身份；不触发 403 自动跳转登录。
+ */
+async function setupRequest<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  const token = getToken();
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', ...(options.headers as Record<string, string> || {}) };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  const response = await fetch(`${BASE_URL}${endpoint}`, { ...options, headers });
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({ message: '请求失败' }));
+    throw new Error(errorBody.message || `HTTP ${response.status}`);
+  }
+  return response.json();
+}
+
+// ========== 安装 / 升级向导 ==========
+export async function getSetupStatus(): Promise<ApiResponse<SetupStatus>> { return setupRequest('/setup/status'); }
+export async function testSetupDatabase(data: SetupDatabaseRequest): Promise<ApiResponse<SetupDatabaseTestResult>> { return setupRequest('/setup/database/test', { method: 'POST', body: JSON.stringify(data) }); }
+export async function installBizAgent(data: SetupInstallRequest): Promise<ApiResponse<SetupStatus>> { return setupRequest('/setup/install', { method: 'POST', body: JSON.stringify(data) }); }
+export async function upgradeBizAgent(): Promise<ApiResponse<SetupUpgradeResult>> { return setupRequest('/setup/upgrade', { method: 'POST' }); }
 
 // ========== 认证 ==========
 export async function register(username: string, email: string, password: string): Promise<ApiResponse<AuthResponse>> { return request('/auth/register', { method: 'POST', body: JSON.stringify({ username, email, password }) }); }

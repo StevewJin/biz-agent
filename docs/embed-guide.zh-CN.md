@@ -35,7 +35,7 @@
 6. 刷新目标页面，右下角会出现悬浮图标；点击即可展开对话。
 7. 后台的「预览面板」会打开 `/embed/{token}?preview=1`，可以在不修改宿主页面的情况下检查效果。
 
-> 升级已有部署时，重新执行 `backend/schema.sql` 即可创建新表 `ba_agent_embeds`（脚本全部为 `IF NOT EXISTS`，可安全重跑）。
+> 升级已有部署时，可视化升级向导会自动创建新表 `ba_agent_embeds`，详见 [database-setup.zh-CN.md](database-setup.zh-CN.md)；手工执行 `backend/schema.sql` 同样可以建表。
 
 ## 三、配置项
 
